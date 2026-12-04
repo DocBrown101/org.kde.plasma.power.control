@@ -4,7 +4,7 @@ A minimal KDE Plasma 6 plasmoid that provides quick access to **Restart** and **
 
 ## Screenshot
 
-![Preview](https://github.com/DocBrown101/org.kde.plasma.power.control/blob/main/docs/screenshot.png)
+![Power Control Preview](docs/screenshot.png)
 
 ## Installation
 
@@ -57,9 +57,11 @@ kpackagetool6 -t Plasma/Applet -u src/
 
 ## Usage
 
-1. Add the **Power Control** widget to your panel via *Right-click panel → Add Widgets*
-2. Click the power icon in the panel to open the popup
-3. **Double-click** either button to execute the action
+1. Add **Power Control** via _Add Widgets_ in your panel or on the desktop. The widget shows both action buttons directly.
+2. Click **Neu starten** (Restart) or **Herunterfahren** (Shut down) once to reveal its confirmation. Click the same button again after the flip, within about two seconds. A double-click does not confirm.
+3. Depending on your Plasma settings, a system confirmation dialog may open before the action is carried out.
+
+The button resets without taking action if the confirmation expires or you select the other button. Actions unavailable in the current session are disabled.
 
 ## Development & Testing
 
@@ -67,6 +69,12 @@ The Plasma SDK provides `plasmoidviewer` for testing the widget without a system
 
 ```bash
 plasmoidviewer -a src/
+```
+
+Run the confirmation tests without triggering any power actions:
+
+```bash
+qmltestrunner -input tests
 ```
 
 ## Requirements

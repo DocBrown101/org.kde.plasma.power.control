@@ -22,7 +22,7 @@ Kirigami.FormLayout {
 
     QQC2.Slider {
         id: opacitySlider
-        Kirigami.FormData.label: "Transparenz:"
+        Kirigami.FormData.label: "Deckkraft:"
         from: 0.1
         to: 1.0
         stepSize: 0.05

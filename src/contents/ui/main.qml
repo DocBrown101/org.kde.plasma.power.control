@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -36,8 +38,24 @@ PlasmoidItem {
         clip: true
 
         property bool compactMode: height < 160
+        property PowerButton pendingButton: null
         readonly property bool lightMode: Plasmoid.configuration.backgroundStyle === "light"
         readonly property real bgOpacity: Plasmoid.configuration.backgroundOpacity
+
+        onVisibleChanged: {
+            if (!visible) {
+                pendingButton = null
+            }
+        }
+
+        Connections {
+            target: root
+            function onExpandedChanged() {
+                if (!root.expanded) {
+                    fullRoot.pendingButton = null
+                }
+            }
+        }
 
         ColorPalette {
             id: palette
@@ -101,7 +119,7 @@ PlasmoidItem {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Doppelklick zum Ausführen"
+                    text: "2x Klicken, zum bestätigen."
                     font.pixelSize: 9
                     font.letterSpacing: 0.8
                     color: palette.subtitleText
@@ -117,24 +135,52 @@ PlasmoidItem {
 
                 // Restart Button
                 PowerButton {
+                    id: restartButton
                     Layout.fillWidth: true
+                    enabled: session.canReboot
                     buttonLabel: "Neu starten"
+                    confirmationLabel: "Neustart bestätigen!"
                     iconName: "system-reboot"
                     accentColor: palette.accentBlue
                     compact: fullRoot.compactMode
                     lightMode: fullRoot.lightMode
-                    onDoubleClicked: session.requestReboot()
+                    confirmationPending: fullRoot.pendingButton === restartButton
+                    onEnabledChanged: {
+                        if (!enabled && confirmationPending) {
+                            fullRoot.pendingButton = null
+                        }
+                    }
+                    onConfirmationRequested: fullRoot.pendingButton = restartButton
+                    onConfirmationExpired: fullRoot.pendingButton = null
+                    onConfirmed: {
+                        fullRoot.pendingButton = null
+                        session.requestReboot()
+                    }
                 }
 
                 // Shutdown Button
                 PowerButton {
+                    id: shutdownButton
                     Layout.fillWidth: true
+                    enabled: session.canShutdown
                     buttonLabel: "Herunterfahren"
+                    confirmationLabel: "Herunterfahren bestätigen!"
                     iconName: "system-shutdown"
                     accentColor: palette.accentRed
                     compact: fullRoot.compactMode
                     lightMode: fullRoot.lightMode
-                    onDoubleClicked: session.requestShutdown()
+                    confirmationPending: fullRoot.pendingButton === shutdownButton
+                    onEnabledChanged: {
+                        if (!enabled && confirmationPending) {
+                            fullRoot.pendingButton = null
+                        }
+                    }
+                    onConfirmationRequested: fullRoot.pendingButton = shutdownButton
+                    onConfirmationExpired: fullRoot.pendingButton = null
+                    onConfirmed: {
+                        fullRoot.pendingButton = null
+                        session.requestShutdown()
+                    }
                 }
             }
 
