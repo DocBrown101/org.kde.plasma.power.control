@@ -32,8 +32,21 @@ Item {
             confirmations.clear()
         }
 
-        function test_doubleClickDoesNotConfirm() {
+        function test_doubleClickConfirmsOnce() {
             mouseDoubleClickSequence(button)
+            compare(confirmations.count, 1)
+            verify(!button.confirmationPending)
+            compare(button.text, button.buttonLabel)
+        }
+
+        function test_doubleClickWithoutPendingDoesNotConfirm() {
+            button.doubleClicked()
+            compare(confirmations.count, 0)
+            verify(!button.confirmationPending)
+        }
+
+        function test_twoSeparateClicksConfirm() {
+            mouseClick(button)
             compare(confirmations.count, 0)
             verify(button.confirmationPending)
             tryCompare(button, "confirmationReady", true)

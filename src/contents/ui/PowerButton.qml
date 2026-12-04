@@ -26,6 +26,13 @@ T.Button {
     signal confirmationExpired()
     signal confirmed()
 
+    function confirmPendingAction() {
+        if (confirmationPending && enabled && visible) {
+            flashAnim.restart()
+            confirmed()
+        }
+    }
+
     Timer {
         interval: 2000
         running: btn.confirmationReady
@@ -44,17 +51,18 @@ T.Button {
 
     onPressed: pressedDuringFlip = flip.running
     onCanceled: pressedDuringFlip = false
-    // Connecting this handler tells Qt not to deliver the second half of a double-click as clicked().
-    onDoubleClicked: pressedDuringFlip = false
+    onDoubleClicked: {
+        pressedDuringFlip = false
+        confirmPendingAction()
+    }
     onClicked: {
         const wasPressedDuringFlip = pressedDuringFlip
         pressedDuringFlip = false
-        if (wasPressedDuringFlip || !visible) {
+        if (wasPressedDuringFlip || !enabled || !visible) {
             return
         }
         if (confirmationReady) {
-            flashAnim.restart()
-            confirmed()
+            confirmPendingAction()
         } else if (!confirmationPending) {
             confirmationRequested()
         }
