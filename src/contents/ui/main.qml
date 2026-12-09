@@ -39,12 +39,18 @@ PlasmoidItem {
 
         property bool compactMode: height < 160
         property PowerButton pendingButton: null
+        property string confirmedMessage: ""
         readonly property bool lightMode: Plasmoid.configuration.backgroundStyle === "light"
         readonly property real bgOpacity: Plasmoid.configuration.backgroundOpacity
 
+        function resetConfirmation() {
+            pendingButton = null
+            confirmedMessage = ""
+        }
+
         onVisibleChanged: {
             if (!visible) {
-                pendingButton = null
+                resetConfirmation()
             }
         }
 
@@ -52,7 +58,7 @@ PlasmoidItem {
             target: root
             function onExpandedChanged() {
                 if (!root.expanded) {
-                    fullRoot.pendingButton = null
+                    fullRoot.resetConfirmation()
                 }
             }
         }
@@ -128,59 +134,77 @@ PlasmoidItem {
                 }
             }
 
-            // ── Buttons ─────────────────────────────────────────────────
-            ColumnLayout {
+            // ── Buttons and confirmation ────────────────────────────────
+            StackLayout {
                 Layout.fillWidth: true
-                spacing: fullRoot.compactMode ? 6 : 10
+                currentIndex: fullRoot.confirmedMessage === "" ? 0 : 1
 
-                // Restart Button
-                PowerButton {
-                    id: restartButton
-                    Layout.fillWidth: true
-                    enabled: session.canReboot
-                    buttonLabel: "Neu starten"
-                    confirmationLabel: "Neustart bestätigen!"
-                    iconName: "system-reboot"
-                    accentColor: palette.accentBlue
-                    compact: fullRoot.compactMode
-                    lightMode: fullRoot.lightMode
-                    confirmationPending: fullRoot.pendingButton === restartButton
-                    onEnabledChanged: {
-                        if (!enabled && confirmationPending) {
+                ColumnLayout {
+                    spacing: fullRoot.compactMode ? 6 : 10
+
+                    // Restart Button
+                    PowerButton {
+                        id: restartButton
+                        Layout.fillWidth: true
+                        enabled: session.canReboot
+                        buttonLabel: "Neu starten"
+                        confirmationLabel: "Neustart bestätigen!"
+                        iconName: "system-reboot"
+                        accentColor: palette.accentBlue
+                        compact: fullRoot.compactMode
+                        lightMode: fullRoot.lightMode
+                        confirmationPending: fullRoot.pendingButton === restartButton
+                        onEnabledChanged: {
+                            if (!enabled && confirmationPending) {
+                                fullRoot.pendingButton = null
+                            }
+                        }
+                        onConfirmationRequested: fullRoot.pendingButton = restartButton
+                        onConfirmationExpired: fullRoot.pendingButton = null
+                        onConfirmed: {
                             fullRoot.pendingButton = null
+                            fullRoot.confirmedMessage = "Neustart bestätigt"
+                            session.requestReboot()
                         }
                     }
-                    onConfirmationRequested: fullRoot.pendingButton = restartButton
-                    onConfirmationExpired: fullRoot.pendingButton = null
-                    onConfirmed: {
-                        fullRoot.pendingButton = null
-                        session.requestReboot()
+
+                    // Shutdown Button
+                    PowerButton {
+                        id: shutdownButton
+                        Layout.fillWidth: true
+                        enabled: session.canShutdown
+                        buttonLabel: "Herunterfahren"
+                        confirmationLabel: "Herunterfahren bestätigen!"
+                        iconName: "system-shutdown"
+                        accentColor: palette.accentRed
+                        compact: fullRoot.compactMode
+                        lightMode: fullRoot.lightMode
+                        confirmationPending: fullRoot.pendingButton === shutdownButton
+                        onEnabledChanged: {
+                            if (!enabled && confirmationPending) {
+                                fullRoot.pendingButton = null
+                            }
+                        }
+                        onConfirmationRequested: fullRoot.pendingButton = shutdownButton
+                        onConfirmationExpired: fullRoot.pendingButton = null
+                        onConfirmed: {
+                            fullRoot.pendingButton = null
+                            fullRoot.confirmedMessage = "Herunterfahren bestätigt"
+                            session.requestShutdown()
+                        }
                     }
                 }
 
-                // Shutdown Button
-                PowerButton {
-                    id: shutdownButton
-                    Layout.fillWidth: true
-                    enabled: session.canShutdown
-                    buttonLabel: "Herunterfahren"
-                    confirmationLabel: "Herunterfahren bestätigen!"
-                    iconName: "system-shutdown"
-                    accentColor: palette.accentRed
-                    compact: fullRoot.compactMode
-                    lightMode: fullRoot.lightMode
-                    confirmationPending: fullRoot.pendingButton === shutdownButton
-                    onEnabledChanged: {
-                        if (!enabled && confirmationPending) {
-                            fullRoot.pendingButton = null
-                        }
-                    }
-                    onConfirmationRequested: fullRoot.pendingButton = shutdownButton
-                    onConfirmationExpired: fullRoot.pendingButton = null
-                    onConfirmed: {
-                        fullRoot.pendingButton = null
-                        session.requestShutdown()
-                    }
+                Text {
+                    text: fullRoot.confirmedMessage
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.pixelSize: fullRoot.compactMode ? 11 : 13
+                    color: palette.headerText
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
                 }
             }
 

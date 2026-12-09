@@ -59,7 +59,7 @@ kpackagetool6 -t Plasma/Applet -u src/
 
 1. Add **Power Control** via _Add Widgets_ in your panel or on the desktop. The widget shows both action buttons directly.
 2. Click **Neu starten** (Restart) or **Herunterfahren** (Shut down) once to reveal its confirmation. Click the same button again within about two seconds after the flip, or double-click it to confirm without waiting for the animation.
-3. Depending on your Plasma settings, a system confirmation dialog may open before the action is carried out.
+3. Both buttons are replaced by a message showing which action you confirmed. Depending on your Plasma settings, a system confirmation dialog may open before the action is carried out. The message stays until the popup closes or the widget is hidden.
 
 The button resets without taking action if the confirmation expires or you select the other button. Actions unavailable in the current session are disabled.
 
